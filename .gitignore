@@ -1,0 +1,12 @@
+﻿node_modules/
+target/
+uploads/
+.idea/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+
+/src/main/resources/application.properties
+/src/main/resources/application-*.properties
