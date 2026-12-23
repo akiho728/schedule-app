@@ -17,6 +17,7 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    // お知らせを取得
     @GetMapping
     public List<Notification> getNotifications(
             @RequestParam Long userId) {

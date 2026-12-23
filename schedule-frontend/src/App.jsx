@@ -86,8 +86,29 @@ function App() {
   const formatDate = (date) =>
       `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`;
 
-  const openScreen = (name) => setScreen(name);
+  const openScreen = async (name) => {
+    if (name === "notifications") {
+      try {
+        const response = await fetch(
+            "http://localhost:8080/api/notifications?userId=1"
+        );
 
+        if (!response.ok) {
+          throw new Error("お知らせの取得に失敗しました");
+        }
+
+        const data = await response.json();
+        setNotifications(data);
+        setNotificationError(false);
+
+      } catch (error) {
+        console.error(error);
+        setNotificationError(true);
+      }
+    }
+
+    setScreen(name);
+  };
   const backToCalendar = () => setScreen("calendar");
 
   const openEventDetail = (event) => {
@@ -290,7 +311,11 @@ function App() {
 
   // ② カレンダー画面
   if (screen === "calendar") {
-    const selectedEvents = getEventsForDate(selectedDate);
+    const selectedEvents =
+        selectedDate.getFullYear() === year &&
+        selectedDate.getMonth() === month
+            ? getEventsForDate(selectedDate)
+            : [];
 
     return (
         <div className="app">
@@ -687,16 +712,20 @@ function App() {
 
               <label htmlFor="edit-start">開始時間</label>
               <input
-                  type="time"
+                  type="text"
                   id="edit-start"
+                  step="60"
                   defaultValue={formatInputTime(eventDate)}
+                  placeholder="例：10:00"
               />
 
               <label htmlFor="edit-end">終了時間</label>
               <input
-                  type="time"
+                  type="text"
                   id="edit-end"
+                  step="60"
                   defaultValue={formatInputTime(endDate)}
+                  placeholder="例：11:00"
               />
 
               <label htmlFor="edit-description">メモ</label>

@@ -13,12 +13,16 @@ public class EventService {
 
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final NotificationService notificationService;
 
     public EventService(
             EventRepository eventRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            NotificationService notificationService) {
+
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
+        this.notificationService = notificationService;
     }
 
     // ユーザーごとの予定を取得
@@ -26,7 +30,7 @@ public class EventService {
         return eventRepository.findByUser_UserId(userId);
     }
 
-    // 予定を登録
+    // 予定を登禄
     public Event saveEvent(Event event, Long userId) {
 
         User user = userRepository.findById(userId)
@@ -34,11 +38,19 @@ public class EventService {
 
         event.setUser(user);
 
-        return eventRepository.save(event);
+        Event savedEvent = eventRepository.save(event);
+
+        notificationService.createNotification(
+                userId,
+                "予定登録のお知らせ：" + savedEvent.getTitle() + " が登録されました。"
+        );
+
+        return savedEvent;
     }
 
 // 予定を更新
 public Event updateEvent(Long eventId, Long userId, Event updatedEvent) {
+
     Event event = eventRepository
             .findByEventIdAndUser_UserId(eventId, userId)
             .orElseThrow(() -> new RuntimeException("予定が見つかりません"));
@@ -49,15 +61,33 @@ public Event updateEvent(Long eventId, Long userId, Event updatedEvent) {
     event.setDescription(updatedEvent.getDescription());
     event.setSourceType(updatedEvent.getSourceType());
 
-    return eventRepository.save(event);
+    Event savedEvent = eventRepository.save(event);
+
+    notificationService.createNotification(
+            userId,
+            "予定変更のお知らせ：" + savedEvent.getTitle() + " が更新されました。"
+    );
+
+    return savedEvent;
 }
 
 // 予定を削除
 public void deleteEvent(Long eventId, Long userId) {
+
     Event event = eventRepository
             .findByEventIdAndUser_UserId(eventId, userId)
             .orElseThrow(() -> new RuntimeException("予定が見つかりません"));
 
+    // 削除前に予定名を取得
+    String eventTitle = event.getTitle();
+
+    // 予定を削除
     eventRepository.delete(event);
+
+    // 削除通知を保存
+    notificationService.createNotification(
+            userId,
+            "予定削除のお知らせ：" + eventTitle + " が削除されました。"
+    );
 }
 }

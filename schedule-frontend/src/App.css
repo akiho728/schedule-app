@@ -472,3 +472,19 @@ button {
   text-decoration: underline;
   cursor: pointer;
 }
+
+.notification-card {
+  background-color: #e8f7f8;
+  color: #344b50;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #d4edef;
+}
+
+.notification-card p {
+  color: #344b50;
+}
+
+.notification-card small {
+  color: #71868a;
+}
